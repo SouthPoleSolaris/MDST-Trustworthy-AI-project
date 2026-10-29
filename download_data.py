@@ -1,28 +1,46 @@
+
+import pandas as pd
+from pathlib import Path
 import truststore
+
+# Use Windows trusted SSL certificates
 truststore.inject_into_ssl()
 
-from ucimlrepo import fetch_ucirepo
-from pathlib import Path
-import pandas as pd
+# Direct URL for ONLY the processed Cleveland database
+url = (
+    "https://archive.ics.uci.edu/ml/machine-learning-databases/"
+    "heart-disease/processed.cleveland.data"
+)
 
-# Fetch Heart Disease dataset
-heart_disease = fetch_ucirepo(id=45)
+# Column names from UCI documentation
+columns = [
+    "age", "sex", "cp", "trestbps", "chol",
+    "fbs", "restecg", "thalach", "exang",
+    "oldpeak", "slope", "ca", "thal", "num"
+]
 
-# Extract features and targets
-X = heart_disease.data.features
-y = heart_disease.data.targets
+# Download Cleveland dataset
+df = pd.read_csv(
+    url,
+    header=None,
+    names=columns,
+    na_values="?"
+)
 
-# Combine into one DataFrame
-df = pd.concat([X, y], axis=1)
+# Verify expected Cleveland dataset dimensions
+assert df.shape == (303, 14), "Unexpected dataset dimensions"
 
-# Find project root and data folder
+# Save to project data folder
 project_root = Path(__file__).resolve().parent
 data_folder = project_root / "data"
-data_folder.mkdir(exist_ok=True)
+data_folder.mkdir(parents=True, exist_ok=True)
 
-# Save dataset
-df.to_csv(data_folder / "heart_disease.csv", index=False)
+output_path = data_folder / "heart_disease_cleveland.csv"
+df.to_csv(output_path, index=False)
 
-print("Dataset saved successfully!")
-print(df.head())
+print("Cleveland dataset downloaded successfully!")
+print("Saved to:", output_path)
 print("Dataset shape:", df.shape)
+print(df.head())
+print("\nMissing values:")
+print(df.isnull().sum())
