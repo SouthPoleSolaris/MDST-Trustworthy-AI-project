@@ -632,6 +632,43 @@ plt.savefig(
 )
 plt.close()
 
+plt.figure(figsize=(8, 6))
+sns.scatterplot(data=df, x="age", y="thalach", hue="heart_disease", alpha=0.7)
+plt.title("Max Heart Rate vs Age")
+plt.xlabel("Age (years)")
+plt.ylabel("Max heart rate (thalach)")
+plt.show()
 
 print("\nAdditional EDA complete!")
 print(f"Graphs saved in: {output.resolve()}")
+
+from sklearn.compose import ColumnTransformer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+# Target and features
+y = (df["num"] > 0).astype(int)
+df["cp_asymptomatic"] = (df["cp"] == 4).astype(int)
+
+cont = ["thalach", "oldpeak"]
+binary = ["exang", "cp_asymptomatic", "sex"]
+X = df[cont + binary]
+
+# Model: scale the continuous columns, leave the 0/1 columns as they are
+pre = ColumnTransformer([("num", StandardScaler(), cont)], remainder="passthrough")
+model = make_pipeline(pre, LogisticRegression(max_iter=1000))
+
+# Cross-validated performance
+cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=20, random_state=42)
+auc = cross_val_score(model, X, y, cv=cv, scoring="roc_auc")
+print(f"CV AUC: {auc.mean():.3f} +/- {auc.std():.3f}")
+
+# Fit on all data and show odds ratios
+model.fit(X, y)
+odds = np.exp(model[-1].coef_[0])
+print(pd.Series(odds, index=cont + binary).round(2).sort_values(ascending=False))
+import joblib
+m = joblib.load("logit_model.joblib")
+m.predict_proba(new_X)[:, 1]
