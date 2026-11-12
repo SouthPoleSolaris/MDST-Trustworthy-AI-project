@@ -5,6 +5,7 @@ print("Trustworthy AI Project Initialized")
 # Target: num
 # age, sex readily available upon registration so low penalty of inclusion
 # thalach, oldpeak, exang, and slope come from exercise stress test, so we set a prediction time after its conduction
+# thalach lower values are higher risk, oldpeak higher values are higher risk
 # thalach, oldpeak, exang, cp, sex, age, slope have clear association with prediction
 # restecg: category 1 only has 4 patients so number is not large enough to be a strong predictor
 # redundancies: age and thalach overlap (r= -0.39)

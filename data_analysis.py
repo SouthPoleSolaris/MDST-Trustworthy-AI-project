@@ -12,7 +12,7 @@ import seaborn as sns
 
 # Replace this with the path to your downloaded dataset.
 # For example: "data/processed.cleveland.data"
-DATA_PATH = Path("data/heart_disease_cleveland.csv")
+DATA_PATH = Path("../data/heart_disease_cleveland.csv")
 
 COLUMNS = [
     "age", "sex", "cp", "trestbps", "chol",
