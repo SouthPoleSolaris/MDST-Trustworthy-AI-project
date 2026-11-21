@@ -1,6 +1,7 @@
 
 from pathlib import Path
 import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -8,9 +9,9 @@ import seaborn as sns
 # 1. LOAD DATA
 # ==========================================
 
-# Replace this with the path to your downloaded dataset.
-# For example: "data/processed.cleveland.data"
-DATA_PATH = Path("data/heart_disease_cleveland.csv")
+# Resolve paths relative to this script, not the current working directory.
+PROJECT_ROOT = Path(__file__).resolve().parent
+DATA_PATH = PROJECT_ROOT / "data" / "heart_disease_cleveland.csv"
 
 COLUMNS = [
     "age", "sex", "cp", "trestbps", "chol",
@@ -19,9 +20,14 @@ COLUMNS = [
 ]
 
 if not DATA_PATH.exists():
+    fallback_path = PROJECT_ROOT / "data" / "heart_disease.csv"
+    if fallback_path.exists():
+        DATA_PATH = fallback_path
+
+if not DATA_PATH.exists():
     raise FileNotFoundError(
-        f"Cannot find {DATA_PATH}. Update DATA_PATH "
-        "to the location of your dataset."
+        f"Cannot find the Cleveland dataset at {DATA_PATH}. "
+        "Run download_data.py or update DATA_PATH."
     )
 
 # Standard raw Cleveland file has no headers.
@@ -54,7 +60,7 @@ df["heart_disease"] = np.where(
 )
 
 # Folder for output files
-output = Path("eda_results")
+output = PROJECT_ROOT / "eda_results"
 output.mkdir(exist_ok=True)
 
 sns.set_theme(style="whitegrid")
